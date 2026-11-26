@@ -1,0 +1,2 @@
+# COB-79 is already applied on dev and staging; keep its recorded SQL checksum stable.
+prisma/migrations/20261121000000_add_show_episode_session_domain/migration.sql whitespace=-blank-at-eof
