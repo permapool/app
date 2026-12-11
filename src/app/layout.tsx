@@ -1,19 +1,10 @@
 import type { Metadata } from "next";
 import "~/app/globals.css";
 import Client from "./client";
-
-const getMetadataBase = () => {
-  const rawUrl = process.env.NEXT_PUBLIC_URL ?? process.env.VERCEL_URL;
-
-  if (!rawUrl) {
-    return new URL("http://localhost:3000");
-  }
-
-  return new URL(rawUrl.startsWith("http") ? rawUrl : `https://${rawUrl}`);
-};
+import { siteOrigin } from "~/lib/episodes/url";
 
 export const metadata: Metadata = {
-  metadataBase: getMetadataBase(),
+  metadataBase: new URL(siteOrigin()),
   title: {
     default: "HIGHER.ZIP",
     template: "%s | HIGHER.ZIP",
