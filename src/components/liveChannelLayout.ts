@@ -4,23 +4,21 @@ type LayoutInput = {
   channelType: "live" | "vod";
   status: LiveVisualStatus;
   provider: LiveProviderName;
-  /** True when the YouTube embed reported it cannot play. */
-  embedFailed?: boolean;
 };
 
 /**
- * Pipes is full-bleed whenever it is the screen: offline, or a YouTube embed
- * that failed while the status is still live.
+ * Full-bleed whenever the content owns the whole screen: Pipes while offline,
+ * and the YouTube player (or the Pipes fallback after its embed fails) while live.
+ * Livepeer stays in the inset box.
  */
 export function televisionContentMode({
   channelType,
   status,
   provider,
-  embedFailed = false,
-}: LayoutInput): "offline" | "default" {
+}: LayoutInput): "fullBleed" | "default" {
   if (channelType !== "live") return "default";
-  if (status === "offline") return "offline";
-  if (status === "live" && provider === "youtube" && embedFailed) return "offline";
+  if (status === "offline") return "fullBleed";
+  if (status === "live" && provider === "youtube") return "fullBleed";
   return "default";
 }
 

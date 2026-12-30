@@ -5,30 +5,27 @@ describe("televisionContentMode", () => {
   it("is full-bleed when offline", () => {
     expect(
       televisionContentMode({ channelType: "live", status: "offline", provider: "livepeer" }),
-    ).toBe("offline");
+    ).toBe("fullBleed");
   });
 
-  it("is full-bleed when the YouTube embed failed while live", () => {
+  it("is full-bleed for a live YouTube channel, including after an embed failure", () => {
     expect(
-      televisionContentMode({
-        channelType: "live",
-        status: "live",
-        provider: "youtube",
-        embedFailed: true,
-      }),
-    ).toBe("offline");
+      televisionContentMode({ channelType: "live", status: "live", provider: "youtube" }),
+    ).toBe("fullBleed");
   });
 
-  it("stays default for a working YouTube embed, Livepeer, checking and VOD", () => {
-    const base = { channelType: "live", provider: "youtube" } as const;
-    expect(televisionContentMode({ ...base, status: "live" })).toBe("default");
-    expect(televisionContentMode({ ...base, status: "live", embedFailed: false })).toBe("default");
-    expect(televisionContentMode({ ...base, status: "checking", embedFailed: true })).toBe("default");
+  it("keeps Livepeer live, checking and VOD in the default inset box", () => {
     expect(
-      televisionContentMode({ channelType: "live", status: "live", provider: "livepeer", embedFailed: true }),
+      televisionContentMode({ channelType: "live", status: "live", provider: "livepeer" }),
     ).toBe("default");
     expect(
-      televisionContentMode({ channelType: "vod", status: "offline", provider: "youtube", embedFailed: true }),
+      televisionContentMode({ channelType: "live", status: "checking", provider: "youtube" }),
+    ).toBe("default");
+    expect(
+      televisionContentMode({ channelType: "vod", status: "live", provider: "youtube" }),
+    ).toBe("default");
+    expect(
+      televisionContentMode({ channelType: "vod", status: "offline", provider: "youtube" }),
     ).toBe("default");
   });
 });

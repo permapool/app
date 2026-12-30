@@ -70,6 +70,10 @@ describe("YouTubeLive", () => {
     expect(frame().className).toContain("w-full");
     expect(frame().className).toContain("h-full");
     expect(frame().parentElement?.className).toContain("pointer-events-none");
+    for (const el of [frame(), frame().parentElement as HTMLElement]) {
+      expect(el).toHaveClass("h-full", "w-full", "bg-black");
+    }
+    expect(frame()).toHaveClass("border-0");
   });
 
   it("encodes the id in the embed URL", () => {

@@ -12,8 +12,6 @@ type LiveChannelContentProps = {
   provider?: LiveProviderName;
   videoId?: string;
   isMuted: boolean;
-  /** Reports whether the YouTube embed failed, so the parent can go full-bleed. */
-  onEmbedFailedChange?: (failed: boolean) => void;
 };
 
 export default function LiveChannelContent({
@@ -22,7 +20,6 @@ export default function LiveChannelContent({
   provider = "livepeer",
   videoId,
   isMuted,
-  onEmbedFailedChange,
 }: LiveChannelContentProps) {
   const [screensaverFailed, setScreensaverFailed] = useState(false);
   const [screensaverKey, setScreensaverKey] = useState(0);
@@ -42,15 +39,6 @@ export default function LiveChannelContent({
     if (status !== "live") setFailedVideoId(null);
   }, [status]);
 
-  const embedFailed =
-    status === "live" &&
-    provider === "youtube" &&
-    Boolean(videoId) &&
-    failedVideoId === videoId;
-  useEffect(() => {
-    onEmbedFailedChange?.(embedFailed);
-  }, [embedFailed, onEmbedFailedChange]);
-  useEffect(() => () => onEmbedFailedChange?.(false), [onEmbedFailedChange]);
 
   if (status === "checking") {
     return (
@@ -71,7 +59,7 @@ export default function LiveChannelContent({
       }
     } else {
       return (
-        <div className="flex h-screen flex-col items-center justify-center md:block md:h-auto">
+        <div className="absolute inset-0 h-full w-full">
           <YouTubeLive key={videoId} videoId={videoId} isMuted={isMuted} onError={handleYouTubeError} />
         </div>
       );

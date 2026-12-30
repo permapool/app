@@ -121,12 +121,12 @@ export default function YouTubeLive({ videoId, isMuted, onError }: YouTubeLivePr
   }, [ready, isMuted, post]);
 
   return (
-    <div className="pointer-events-none h-full w-full">
+    <div className="pointer-events-none h-full w-full bg-black">
       <iframe
         ref={frameRef}
         src={src}
         title="Live broadcast"
-        className="pointer-events-none h-full w-full border-0"
+        className="pointer-events-none h-full w-full border-0 bg-black"
         allow="autoplay; encrypted-media; picture-in-picture"
         referrerPolicy="strict-origin-when-cross-origin"
         tabIndex={-1}

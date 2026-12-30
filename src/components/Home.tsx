@@ -123,7 +123,6 @@ export default function Home() {
   const current = channels[channelIdx];
   const liveStatus = useLiveStreamStatus(current.type === "live");
   const toasterRef = useRef<ToasterRef>(null);
-  const [youTubeEmbedFailed, setYouTubeEmbedFailed] = useState(false);
 
   const televisionMode: TelevisionMode = liveStatus.status;
   const hasVideo =
@@ -242,7 +241,6 @@ export default function Home() {
               channelType: current.type,
               status: liveStatus.status,
               provider: liveStatus.provider,
-              embedFailed: youTubeEmbedFailed,
             })}
           >
             {current.type === "live" ? (
@@ -252,7 +250,6 @@ export default function Home() {
                 provider={liveStatus.provider}
                 videoId={liveStatus.videoId}
                 isMuted={isMuted}
-                onEmbedFailedChange={setYouTubeEmbedFailed}
               />
             ) : null}
           </Television>

@@ -6,7 +6,7 @@ type TelevisionProps = {
   src?: string;     
   isMuted: boolean;
   children?: ReactNode;
-  contentMode?: 'default' | 'offline';
+  contentMode?: 'default' | 'fullBleed';
 };
 
 export default function Television({
@@ -34,10 +34,10 @@ export default function Television({
       
       {children ? (
         <div
-          className={contentMode === 'offline'
+          className={contentMode === 'fullBleed'
             ? 'absolute inset-0 z-10 h-full w-full pointer-events-none'
             : 'absolute z-10 pointer-events-none object-contain'}
-          style={contentMode === 'offline'
+          style={contentMode === 'fullBleed'
             ? undefined
             : { top: '5%', left: '0%', width: '100%', height: '90%' }}
         >
