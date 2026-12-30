@@ -125,7 +125,11 @@ export default function Home() {
 
   const televisionMode: TelevisionMode = liveStatus.status;
   const hasVideo =
-    current.type === "vod" || (televisionMode === "live" && Boolean(playbackId));
+    current.type === "vod" ||
+    (televisionMode === "live" &&
+      (liveStatus.provider === "youtube"
+        ? Boolean(liveStatus.videoId)
+        : Boolean(playbackId)));
 
   useEffect(() => {
     if (!ENABLE_TOAST) return;
@@ -242,6 +246,8 @@ export default function Home() {
               <LiveChannelContent
                 status={liveStatus.status}
                 playbackId={playbackId}
+                provider={liveStatus.provider}
+                videoId={liveStatus.videoId}
                 isMuted={isMuted}
               />
             ) : null}
