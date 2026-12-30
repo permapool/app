@@ -130,7 +130,7 @@ export function createYouTubeLiveStatusReader({
       if (!Array.isArray(items)) return { status: "error" };
 
       const item = items.find(
-        (candidate): candidate is { id: unknown; snippet?: unknown } =>
+        (candidate): candidate is { id: unknown; snippet?: unknown; status?: unknown } =>
           Boolean(candidate) &&
           typeof candidate === "object" &&
           (candidate as { id?: unknown }).id === videoId,
@@ -141,7 +141,15 @@ export function createYouTubeLiveStatusReader({
         ?.liveBroadcastContent;
       if (typeof content !== "string") return { status: "error" };
 
-      return content === "live" ? { status: "live", videoId } : { status: "offline" };
+      if (content !== "live") return { status: "offline" };
+
+      // A live video whose owner disabled embedding cannot play in our iframe,
+      // so report it as offline and let the Television show Pipes instead of a
+      // failed embed. Only an explicit `false` counts; a missing flag does not.
+      const embeddable = (item.status as { embeddable?: unknown } | undefined)?.embeddable;
+      if (embeddable === false) return { status: "offline" };
+
+      return { status: "live", videoId };
     } catch {
       return { status: "error" };
     } finally {

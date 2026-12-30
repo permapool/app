@@ -14,6 +14,7 @@ import { useToggle } from "./providers/ToggleContext";
 import Toaster, { ToasterRef } from "./ui/Toast";
 import LiveChannelContent from "./LiveChannelContent";
 import { useLiveStreamStatus } from "./useLiveStreamStatus";
+import { isPictureInPictureAvailable, televisionContentMode } from "./liveChannelLayout";
 
 const Permapool = dynamic(() => import("./Permapool"), {
   loading: () => <div className="p-4 text-xs uppercase">Loading permapool...</div>,
@@ -122,6 +123,7 @@ export default function Home() {
   const current = channels[channelIdx];
   const liveStatus = useLiveStreamStatus(current.type === "live");
   const toasterRef = useRef<ToasterRef>(null);
+  const [youTubeEmbedFailed, setYouTubeEmbedFailed] = useState(false);
 
   const televisionMode: TelevisionMode = liveStatus.status;
   const hasVideo =
@@ -236,11 +238,12 @@ export default function Home() {
           <Television
             isMuted={isMuted}
             src={current.type === "vod" ? current.src : undefined}
-            contentMode={
-              current.type === "live" && liveStatus.status === "offline"
-                ? "offline"
-                : "default"
-            }
+            contentMode={televisionContentMode({
+              channelType: current.type,
+              status: liveStatus.status,
+              provider: liveStatus.provider,
+              embedFailed: youTubeEmbedFailed,
+            })}
           >
             {current.type === "live" ? (
               <LiveChannelContent
@@ -249,6 +252,7 @@ export default function Home() {
                 provider={liveStatus.provider}
                 videoId={liveStatus.videoId}
                 isMuted={isMuted}
+                onEmbedFailedChange={setYouTubeEmbedFailed}
               />
             ) : null}
           </Television>
@@ -260,7 +264,11 @@ export default function Home() {
           switchChannelDown={switchChannelDown}
           isMuted={isMuted}
           toggleMute={toggleMute}
-          isPictureInPictureAvailable={hasVideo}
+          isPictureInPictureAvailable={isPictureInPictureAvailable({
+            channelType: current.type,
+            hasVideo,
+            provider: liveStatus.provider,
+          })}
         />
       </div>
       <Chat />

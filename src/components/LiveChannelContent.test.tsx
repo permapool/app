@@ -129,4 +129,34 @@ describe("LiveChannelContent", () => {
     expect(screen.getByTestId("live-player")).toBeInTheDocument();
     expect(screen.queryByTestId("youtube-player")).not.toBeInTheDocument();
   });
+  it("reports an embed failure so the parent can show Pipes full-bleed", () => {
+    const onEmbedFailedChange = vi.fn();
+    const { rerender, unmount } = render(
+      <LiveChannelContent {...props} {...youtube} status="live" onEmbedFailedChange={onEmbedFailedChange} />,
+    );
+    expect(onEmbedFailedChange).toHaveBeenLastCalledWith(false);
+
+    fireEvent.click(screen.getByText("fail-embed"));
+    expect(screen.getByTestId("pipes")).toBeInTheDocument();
+    expect(onEmbedFailedChange).toHaveBeenLastCalledWith(true);
+
+    rerender(
+      <LiveChannelContent {...props} {...youtube} status="offline" onEmbedFailedChange={onEmbedFailedChange} />,
+    );
+    expect(onEmbedFailedChange).toHaveBeenLastCalledWith(false);
+
+    rerender(
+      <LiveChannelContent {...props} {...youtube} status="live" onEmbedFailedChange={onEmbedFailedChange} />,
+    );
+    fireEvent.click(screen.getByText("fail-embed"));
+    expect(onEmbedFailedChange).toHaveBeenLastCalledWith(true);
+    unmount();
+    expect(onEmbedFailedChange).toHaveBeenLastCalledWith(false);
+  });
+
+  it("never reports a failure for Livepeer or an offline screen", () => {
+    const onEmbedFailedChange = vi.fn();
+    render(<LiveChannelContent {...props} status="offline" onEmbedFailedChange={onEmbedFailedChange} />);
+    expect(onEmbedFailedChange).not.toHaveBeenCalledWith(true);
+  });
 });

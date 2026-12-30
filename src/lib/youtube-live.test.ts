@@ -26,6 +26,14 @@ const videosResponse = (liveBroadcastContent: unknown, id = VIDEO_ID) =>
     { status: 200 },
   );
 
+const videosResponseWithStatus = (status: unknown) =>
+  new Response(
+    JSON.stringify({
+      items: [{ id: VIDEO_ID, snippet: { liveBroadcastContent: "live" }, status }],
+    }),
+    { status: 200 },
+  );
+
 function reader(options: Parameters<typeof createYouTubeLiveStatusReader>[0] = {}) {
   return createYouTubeLiveStatusReader({
     getConfig: config,
@@ -75,6 +83,31 @@ describe("YouTube live status reader", () => {
   ] as const)("maps liveBroadcastContent=%s", async (content, expected) => {
     const fetchImpl = vi.fn().mockResolvedValue(videosResponse(content));
     await expect(reader({ fetchImpl })()).resolves.toEqual(expected);
+  });
+
+  it.each([
+    ["embeddable is false", { embeddable: false }, { status: "offline" }],
+    ["embeddable is true", { embeddable: true }, { status: "live", videoId: VIDEO_ID }],
+    ["status has no embeddable flag", {}, { status: "live", videoId: VIDEO_ID }],
+    ["status is absent", undefined, { status: "live", videoId: VIDEO_ID }],
+    ["embeddable is not a boolean", { embeddable: "false" }, { status: "live", videoId: VIDEO_ID }],
+  ] as const)("for a live video, when %s", async (_label, status, expected) => {
+    const fetchImpl = vi.fn().mockResolvedValue(videosResponseWithStatus(status));
+    await expect(reader({ fetchImpl })()).resolves.toEqual(expected);
+  });
+
+  it("does not treat a non-embeddable upcoming video as anything but offline", async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          items: [
+            { id: VIDEO_ID, snippet: { liveBroadcastContent: "upcoming" }, status: { embeddable: false } },
+          ],
+        }),
+        { status: 200 },
+      ),
+    );
+    await expect(reader({ fetchImpl })()).resolves.toEqual({ status: "offline" });
   });
 
   it("calls videos.list with the right parts and id, and keeps the key out of the URL", async () => {
