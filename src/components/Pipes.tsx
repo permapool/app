@@ -35,14 +35,19 @@ export const MAX_PIPE_SEGMENTS = 120;
 export const MAX_DYNAMIC_MESHES = 1_200;
 const MAX_DELTA_SECONDS = 0.1;
 
+// Very light mint. The clear color, scene background and fade-out overlay all
+// use it, so the 1 s reset fade never flashes another color.
+export const BACKGROUND_COLOR = 0xc2f0d4;
+
+// Darker greens that keep at least a 3:1 contrast ratio against BACKGROUND_COLOR.
 export const PIPE_COLORS = [
-  0x006b3c,
-  0x008f4c,
-  0x00a85a,
-  0x00c568,
-  0x00e676,
-  0x39ff88,
-  0x7cffa6,
+  0x004024,
+  0x00552d,
+  0x006436,
+  0x00763e,
+  0x008a46,
+  0x1f8c4a,
+  0x448c5b,
 ] as const;
 
 export const DIRECTIONS = [
@@ -139,13 +144,13 @@ export default function Pipes({ onError }: PipesProps) {
       return;
     }
 
-    renderer.setClearColor(0x000000, 1);
+    renderer.setClearColor(BACKGROUND_COLOR, 1);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.domElement.className = "block h-full w-full pointer-events-none";
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x000000);
+    scene.background = new THREE.Color(BACKGROUND_COLOR);
     scene.rotation.y = random() * (Math.PI / 2) - Math.PI / 4;
 
     const camera = new THREE.PerspectiveCamera(45, 1, 1, 2_000);
@@ -164,7 +169,7 @@ export default function Pipes({ onError }: PipesProps) {
     pipeGeometry.translate(0, 0.5, 0);
     const fadeGeometry = new THREE.PlaneGeometry(2_000, 2_000);
     const fadeMaterial = new THREE.MeshBasicMaterial({
-      color: 0x000000,
+      color: BACKGROUND_COLOR,
       transparent: true,
       opacity: 0,
       depthWrite: false,
