@@ -43,6 +43,24 @@ assert.ok(directives.get("connect-src")?.includes("https://livepeercdn.com"));
 assert.ok(directives.get("connect-src")?.includes("https://playback.livepeer.studio"));
 assert.ok(directives.get("connect-src")?.includes("https://*.lp-playback.studio"));
 
+// The YouTube Live player is an iframe on the privacy-enhanced domain. Only
+// frame-src and child-src need it: the player loads its own scripts and media
+// inside the frame, so nothing is added to script-src, connect-src or media-src.
+assert.ok(directives.get("frame-src")?.includes("https://www.youtube-nocookie.com"));
+assert.ok(directives.get("child-src")?.includes("https://www.youtube-nocookie.com"));
+for (const directive of ["script-src", "connect-src", "media-src", "img-src"]) {
+  assert.equal(
+    directives.get(directive)?.some((source) => source.includes("youtube")),
+    false,
+    `${directive} must not allow YouTube`,
+  );
+}
+assert.equal(
+  [...directives.values()].flat().includes("https://www.youtube.com"),
+  false,
+  "Only the youtube-nocookie.com embed origin is allowed",
+);
+
 const wildcardSources = [...directives.values()]
   .flat()
   .filter((source) => source.includes("*"));

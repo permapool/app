@@ -3,14 +3,21 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 export type LiveVisualStatus = "checking" | "live" | "offline" | "error";
+export type LiveProviderName = "livepeer" | "youtube";
 
-type StatusResponse = { status?: unknown };
+type StatusResponse = { status?: unknown; provider?: unknown; videoId?: unknown };
+
+// YouTube video ids are 11 characters of [A-Za-z0-9_-]; anything else is ignored
+// so a malformed value can never reach the iframe URL.
+const YOUTUBE_VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
 
 export const LIVE_STATUS_POLL_MS = 15_000;
 
 export function useLiveStreamStatus(enabled = true) {
   const [status, setStatus] = useState<LiveVisualStatus>("checking");
   const [isStale, setIsStale] = useState(false);
+  const [provider, setProvider] = useState<LiveProviderName>("livepeer");
+  const [videoId, setVideoId] = useState<string | undefined>(undefined);
   const lastKnown = useRef<"live" | "offline" | null>(null);
   const controller = useRef<AbortController | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -51,7 +58,19 @@ export function useLiveStreamStatus(enabled = true) {
         requestSequence.current !== requestId
       ) return;
 
+      const nextProvider: LiveProviderName =
+        payload.provider === "youtube" ? "youtube" : "livepeer";
+      const nextVideoId =
+        nextProvider === "youtube" &&
+        payload.status === "live" &&
+        typeof payload.videoId === "string" &&
+        YOUTUBE_VIDEO_ID.test(payload.videoId)
+          ? payload.videoId
+          : undefined;
+
       lastKnown.current = payload.status;
+      setProvider(nextProvider);
+      setVideoId(nextVideoId);
       setStatus(payload.status);
       setIsStale(false);
     } catch {
@@ -96,5 +115,5 @@ export function useLiveStreamStatus(enabled = true) {
     };
   }, [clearTimer, enabled, poll]);
 
-  return { status, isStale };
+  return { status, isStale, provider, videoId };
 }
