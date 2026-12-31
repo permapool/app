@@ -3,26 +3,42 @@
 import { useCallback, useEffect, useState } from "react";
 import Live from "./Live";
 import Pipes from "./Pipes";
-import type { LiveVisualStatus } from "./useLiveStreamStatus";
+import type { LiveProviderName, LiveVisualStatus } from "./useLiveStreamStatus";
+import YouTubeLive from "./YouTubeLive";
 
 type LiveChannelContentProps = {
   status: LiveVisualStatus;
   playbackId?: string;
+  provider?: LiveProviderName;
+  videoId?: string;
   isMuted: boolean;
 };
 
 export default function LiveChannelContent({
   status,
   playbackId,
+  provider = "livepeer",
+  videoId,
   isMuted,
 }: LiveChannelContentProps) {
   const [screensaverFailed, setScreensaverFailed] = useState(false);
   const [screensaverKey, setScreensaverKey] = useState(0);
   const handleScreensaverError = useCallback(() => setScreensaverFailed(true), []);
+  // The failed broadcast id, so a new broadcast gets a fresh attempt.
+  const [failedVideoId, setFailedVideoId] = useState<string | null>(null);
+  const handleYouTubeError = useCallback(
+    () => setFailedVideoId(videoId ?? null),
+    [videoId],
+  );
 
   useEffect(() => {
     if (status !== "offline") setScreensaverFailed(false);
   }, [status]);
+
+  useEffect(() => {
+    if (status !== "live") setFailedVideoId(null);
+  }, [status]);
+
 
   if (status === "checking") {
     return (
@@ -35,7 +51,20 @@ export default function LiveChannelContent({
       />
     );
   }
-  if (status === "live" && playbackId) {
+  if (status === "live" && provider === "youtube" && videoId) {
+    // An embed that cannot play falls back to the same screensaver as offline.
+    if (failedVideoId === videoId) {
+      if (!screensaverFailed) {
+        return <Pipes key={screensaverKey} onError={handleScreensaverError} />;
+      }
+    } else {
+      return (
+        <div className="absolute inset-0 h-full w-full">
+          <YouTubeLive key={videoId} videoId={videoId} isMuted={isMuted} onError={handleYouTubeError} />
+        </div>
+      );
+    }
+  } else if (status === "live" && provider !== "youtube" && playbackId) {
     return (
       <div className="flex h-screen flex-col items-center justify-center md:block md:h-auto">
         <Live playbackId={playbackId} isMuted={isMuted} />

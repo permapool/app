@@ -181,4 +181,40 @@ describe("useLiveStreamStatus", () => {
       removeListener.mock.calls.filter(([type]) => type === "visibilitychange"),
     ).toHaveLength(visibilityAdds);
   });
+  it("defaults to the livepeer provider without a video id", async () => {
+    vi.mocked(fetch).mockResolvedValue(
+      new Response(JSON.stringify({ status: "live" }), { status: 200 }),
+    );
+    const { result } = renderHook(() => useLiveStreamStatus());
+    await waitFor(() => expect(result.current.status).toBe("live"));
+    expect(result.current.provider).toBe("livepeer");
+    expect(result.current.videoId).toBeUndefined();
+  });
+
+  it("exposes the YouTube provider and video id while live", async () => {
+    vi.mocked(fetch).mockResolvedValue(
+      new Response(
+        JSON.stringify({ status: "live", provider: "youtube", videoId: "dQw4w9WgXcQ" }),
+        { status: 200 },
+      ),
+    );
+    const { result } = renderHook(() => useLiveStreamStatus());
+    await waitFor(() => expect(result.current.status).toBe("live"));
+    expect(result.current.provider).toBe("youtube");
+    expect(result.current.videoId).toBe("dQw4w9WgXcQ");
+  });
+
+  it.each([
+    ["a malformed id", { status: "live", provider: "youtube", videoId: "x&y=1" }],
+    ["a non-string id", { status: "live", provider: "youtube", videoId: 12345678901 }],
+    ["an id on a Livepeer payload", { status: "live", provider: "livepeer", videoId: "dQw4w9WgXcQ" }],
+    ["an id while offline", { status: "offline", provider: "youtube", videoId: "dQw4w9WgXcQ" }],
+  ])("drops %s", async (_name, payload) => {
+    vi.mocked(fetch).mockResolvedValue(
+      new Response(JSON.stringify(payload), { status: 200 }),
+    );
+    const { result } = renderHook(() => useLiveStreamStatus());
+    await waitFor(() => expect(result.current.status).not.toBe("checking"));
+    expect(result.current.videoId).toBeUndefined();
+  });
 });

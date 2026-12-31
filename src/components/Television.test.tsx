@@ -5,9 +5,9 @@ import { describe, expect, it } from "vitest";
 import Television from "./Television";
 
 describe("Television", () => {
-  it("extends offline content to every edge of the viewport shell", () => {
+  it("extends full-bleed content to every edge of the viewport shell", () => {
     const { container } = render(
-      <Television isMuted contentMode="offline">
+      <Television isMuted contentMode="fullBleed">
         <div data-testid="pipes-content" />
       </Television>,
     );
@@ -28,7 +28,7 @@ describe("Television", () => {
     expect(wrapper).not.toHaveAttribute("style");
   });
 
-  it("retains the existing live-content boundary outside offline mode", () => {
+  it("retains the existing live-content boundary outside full-bleed mode", () => {
     const { container } = render(
       <Television isMuted contentMode="default">
         <div data-testid="live-content" />
