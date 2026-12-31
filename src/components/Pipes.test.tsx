@@ -8,6 +8,7 @@ const rendererMock = vi.hoisted(() => ({
   fail: false,
   instances: [] as Array<{
     domElement: HTMLCanvasElement;
+    setClearColor: ReturnType<typeof vi.fn>;
     setPixelRatio: ReturnType<typeof vi.fn>;
     setSize: ReturnType<typeof vi.fn>;
     render: ReturnType<typeof vi.fn>;
@@ -37,6 +38,7 @@ vi.mock("three", async (importOriginal) => {
 });
 
 import Pipes, {
+  BACKGROUND_COLOR,
   DIRECTIONS,
   FADE_DURATION_MS,
   GRID_SIZE,
@@ -133,13 +135,13 @@ describe("Pipes", () => {
 
   it("uses only green-dominant pipe colors", () => {
     expect(PIPE_COLORS).toEqual([
-      0x006b3c,
-      0x008f4c,
-      0x00a85a,
-      0x00c568,
-      0x00e676,
-      0x39ff88,
-      0x7cffa6,
+      0x004024,
+      0x00552d,
+      0x006436,
+      0x00763e,
+      0x008a46,
+      0x1f8c4a,
+      0x448c5b,
     ]);
     for (const color of PIPE_COLORS) {
       const red = (color >> 16) & 0xff;
@@ -147,6 +149,22 @@ describe("Pipes", () => {
       const blue = color & 0xff;
       expect(green).toBeGreaterThan(red);
       expect(green).toBeGreaterThan(blue);
+    }
+  });
+
+  it("uses the light mint background and keeps every pipe color readable on it", () => {
+    expect(BACKGROUND_COLOR).toBe(0xc2f0d4);
+    const luminance = (hex: number) => {
+      const channel = (shift: number) => {
+        const value = ((hex >> shift) & 0xff) / 255;
+        return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+      };
+      return 0.2126 * channel(16) + 0.7152 * channel(8) + 0.0722 * channel(0);
+    };
+    const background = luminance(BACKGROUND_COLOR);
+    for (const color of PIPE_COLORS) {
+      const ratio = (background + 0.05) / (luminance(color) + 0.05);
+      expect(ratio).toBeGreaterThanOrEqual(3);
     }
   });
 
@@ -223,6 +241,24 @@ describe("Pipes", () => {
     expect(regularFadeOpacity(RESET_TIME_MS)).toBe(1);
     expect(shouldStartComplexityFade(MAX_DYNAMIC_MESHES - 3)).toBe(false);
     expect(shouldStartComplexityFade(MAX_DYNAMIC_MESHES - 2)).toBe(true);
+  });
+
+  it("paints the clear color, scene background and fade overlay with the same mint", () => {
+    render(<Pipes onError={vi.fn()} />);
+    const renderer = rendererMock.instances[0];
+    act(() => runNextAnimationFrame(performance.now()));
+
+    expect(renderer.setClearColor).toHaveBeenCalledWith(BACKGROUND_COLOR, 1);
+    const scene = (renderer.render as ReturnType<typeof vi.fn>).mock.calls[0][0] as {
+      background: { getHex: () => number };
+      children: Array<{
+        isMesh?: boolean;
+        material?: { transparent?: boolean; color?: { getHex: () => number } };
+      }>;
+    };
+    expect(scene.background.getHex()).toBe(BACKGROUND_COLOR);
+    const fade = scene.children.find((child) => child.isMesh && child.material?.transparent);
+    expect(fade?.material?.color?.getHex()).toBe(BACKGROUND_COLOR);
   });
 
   it("retains complete accumulated paths until the whole-scene reset", () => {
