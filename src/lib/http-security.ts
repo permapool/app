@@ -30,11 +30,13 @@ const CSP_DIRECTIVES = {
     "https://verify.walletconnect.com",
     "https://verify.walletconnect.org",
     "https://challenges.cloudflare.com",
+    "https://www.youtube-nocookie.com",
   ],
   "child-src": [
     "https://auth.privy.io",
     "https://verify.walletconnect.com",
     "https://verify.walletconnect.org",
+    "https://www.youtube-nocookie.com",
   ],
   "worker-src": ["'self'"],
   "manifest-src": ["'self'"],
