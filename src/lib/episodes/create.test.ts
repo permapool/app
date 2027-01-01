@@ -175,6 +175,19 @@ describe("parseCreateEpisodeInput", () => {
     expect(() => parseCreateEpisodeInput(body, now)).toThrow(message as string);
   });
 
+  it.each([
+    [{ ...input(), publicJoinUrl: "" }],
+    [{ ...input(), publicJoinUrl: "   " }],
+    [{ ...input(), publicJoinUrl: undefined }],
+    [{ ...input(), publicJoinUrl: null }],
+  ])("treats a missing join URL as none instead of rejecting", (body) => {
+    expect(parseCreateEpisodeInput(body, now).publicJoinUrl).toBeNull();
+  });
+
+  it("rejects a join URL that is not a string", () => {
+    expect(() => parseCreateEpisodeInput({ ...input(), publicJoinUrl: 42 }, now)).toThrow("HTTP or HTTPS");
+  });
+
   it("retains the source timezone and correct normalized instant", () => {
     const parsed = parseCreateEpisodeInput(input(), now);
 

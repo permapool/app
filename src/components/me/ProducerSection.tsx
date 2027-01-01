@@ -36,6 +36,13 @@ type ManagedEpisode = {
   path: string;
 };
 
+function timezoneOptions(current: string): string[] {
+  const supported = typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("timeZone") : [];
+  const zones = new Set<string>(["UTC", ...supported]);
+  if (current) zones.add(current);
+  return Array.from(zones).sort((a, b) => a.localeCompare(b));
+}
+
 function newDraft(): StoredDraft {
   return {
     form: {
@@ -222,16 +229,18 @@ export default function ProducerSection({ userId }: { userId: string }) {
               <input className="border px-2 py-1" type="time" required value={draft.form.time} onChange={(event) => update("time", event.target.value)} />
             </label>
             <label className="grid gap-1 sm:col-span-2">
-              Timezone (IANA)
-              <input className="border px-2 py-1" required value={draft.form.timezone} onChange={(event) => update("timezone", event.target.value)} placeholder="America/New_York" />
+              Timezone
+              <select className="border px-2 py-1" required value={draft.form.timezone} onChange={(event) => update("timezone", event.target.value)}>
+                {timezoneOptions(draft.form.timezone).map((zone) => <option key={zone} value={zone}>{zone.replaceAll("_", " ")}</option>)}
+              </select>
             </label>
             <label className="grid gap-1 sm:col-span-2">
               Short description
               <textarea className="border px-2 py-1" required maxLength={500} value={draft.form.shortDescription} onChange={(event) => update("shortDescription", event.target.value)} />
             </label>
             <label className="grid gap-1 sm:col-span-2">
-              Public join URL
-              <input className="border px-2 py-1" type="url" required value={draft.form.publicJoinUrl} onChange={(event) => update("publicJoinUrl", event.target.value)} placeholder="https://" />
+              Public join URL (optional, leave empty to watch on higher.zip)
+              <input className="border px-2 py-1" type="url" value={draft.form.publicJoinUrl} onChange={(event) => update("publicJoinUrl", event.target.value)} placeholder="https://" />
             </label>
             <label className="grid gap-1 sm:col-span-2">
               Show (optional)
