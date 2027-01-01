@@ -78,7 +78,9 @@ export default function EpisodePageContent({
             <ShareEpisodeButton url={canonicalUrl} />
           </div>
           {canJoin && !episode.publicJoinUrl ? (
-            <p className="text-sm">Join details will appear here when available.</p>
+            <p className="text-sm">
+              Watch live on <Link href="/" className="underline">higher.zip</Link> at the scheduled time.
+            </p>
           ) : null}
           <div className="space-y-1 text-xs">
             <p>Canonical link</p>

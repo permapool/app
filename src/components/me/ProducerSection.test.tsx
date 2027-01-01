@@ -51,9 +51,9 @@ describe("ProducerSection", () => {
     fireEvent.change(await screen.findByLabelText("Title"), { target: { value: "Friday Gathering" } });
     fireEvent.change(screen.getByLabelText("Date"), { target: { value: "2030-07-10" } });
     fireEvent.change(screen.getByLabelText("Time"), { target: { value: "19:30" } });
-    fireEvent.change(screen.getByLabelText("Timezone (IANA)"), { target: { value: "America/New_York" } });
+    fireEvent.change(screen.getByLabelText("Timezone"), { target: { value: "America/New_York" } });
     fireEvent.change(screen.getByLabelText("Short description"), { target: { value: "Come together" } });
-    fireEvent.change(screen.getByLabelText("Public join URL"), { target: { value: "https://meet.example.com/room" } });
+    fireEvent.change(screen.getByLabelText(/Public join URL/), { target: { value: "https://meet.example.com/room" } });
     fireEvent.click(screen.getByRole("button", { name: "Schedule session" }));
 
     expect(await screen.findByText("Session scheduled.")).toBeTruthy();
@@ -71,6 +71,16 @@ describe("ProducerSection", () => {
     render(<ProducerSection userId="host-id" />);
     expect(await screen.findByText("Session scheduled.")).toBeTruthy();
     expect(fetchMock.mock.calls.filter(([path]) => path === "/api/episodes")).toHaveLength(1);
+  });
+
+  it("offers a timezone dropdown and an optional join URL", async () => {
+    render(<ProducerSection userId="host-id" />);
+
+    const timezone = (await screen.findByLabelText("Timezone")) as HTMLSelectElement;
+    expect(timezone.tagName).toBe("SELECT");
+    expect(Array.from(timezone.options).some((option) => option.value === "America/New_York")).toBe(true);
+    expect(Array.from(timezone.options).some((option) => option.value === "UTC")).toBe(true);
+    expect((screen.getByLabelText(/Public join URL/) as HTMLInputElement).required).toBe(false);
   });
 
   it("shows assigned Shows and future Episode details", async () => {

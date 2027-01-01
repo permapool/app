@@ -17,7 +17,7 @@ type CreateEpisodeInput = {
   time: string;
   timezone: string;
   shortDescription: string | null;
-  publicJoinUrl: string;
+  publicJoinUrl: string | null;
   showId: string | null;
   scheduledStartAt: Date;
 };
@@ -59,20 +59,23 @@ export function parseCreateEpisodeInput(raw: unknown, now = new Date()): CreateE
   if (typeof date !== "string" || typeof time !== "string" || typeof timezone !== "string") {
     throw new EpisodeValidationError("Enter a valid date, time, and timezone.");
   }
-  if (typeof joinUrl !== "string" || !joinUrl.trim()) {
-    throw new EpisodeValidationError("Enter a public join URL.");
+  if (joinUrl !== undefined && joinUrl !== null && typeof joinUrl !== "string") {
+    throw new EpisodeValidationError("Enter a valid HTTP or HTTPS join URL.");
   }
 
-  let publicJoinUrl: string;
+  // The join URL is optional: without one, people watch on higher.zip.
+  let publicJoinUrl: string | null = null;
 
-  try {
-    const url = new URL(joinUrl.trim());
-    if (url.protocol !== "http:" && url.protocol !== "https:") {
-      throw new Error("Unsupported protocol");
+  if (typeof joinUrl === "string" && joinUrl.trim()) {
+    try {
+      const url = new URL(joinUrl.trim());
+      if (url.protocol !== "http:" && url.protocol !== "https:") {
+        throw new Error("Unsupported protocol");
+      }
+      publicJoinUrl = url.toString();
+    } catch {
+      throw new EpisodeValidationError("Enter a valid HTTP or HTTPS join URL.");
     }
-    publicJoinUrl = url.toString();
-  } catch {
-    throw new EpisodeValidationError("Enter a valid HTTP or HTTPS join URL.");
   }
 
   const showId = body.showId === "" || body.showId === undefined ? null : body.showId;

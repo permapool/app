@@ -71,7 +71,8 @@ describe("EpisodePageContent lifecycle", () => {
     );
 
     expect(html).toContain("Hosts to be announced");
-    expect(html).toContain("Join details will appear here when available.");
+    expect(html).toContain("Watch live on");
+    expect(html).toContain('href="/"');
     expect(html).not.toContain("Join session");
     expect(html).not.toContain("video");
   });
